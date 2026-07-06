@@ -13,10 +13,12 @@ qdrant.recreate_collection(
     vectors_config=VectorParams(size=384, distance=Distance.COSINE)
 )
 
+from sentence_transformers import SentenceTransformer
+model = SentenceTransformer("BAAI/bge-small-en-v1.5")
+
 def embed_and_store(records: list[dict]):
-    # Gọi Kaggle embedding service
-    response = requests.post(f"{EMBED_URL}/embed", json={"texts": [r["text"] for r in records]})
-    embeddings = response.json()["embeddings"]
+    texts = [r["text"] for r in records]
+    embeddings = model.encode(texts).tolist()
 
     points = [
         PointStruct(id=i, vector=emb, payload=rec)
